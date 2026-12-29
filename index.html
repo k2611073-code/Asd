@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROYAL BLACKJACK</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --felt: #0b4a2b;
+      --felt-dark: #062c19;
+      --gold: #e5c158;
+      --gold-dim: #a88932;
+      --bg: #08120d;
+      --panel: rgba(8, 22, 15, 0.88);
+      --text: #f3f7f4;
+      --muted: #9bb8a8;
+      --danger: #e74c3c;
+      --ok: #2ecc71;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: radial-gradient(circle at 50% 25%, var(--felt) 0%, var(--felt-dark) 75%, #04180e 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 10px;
+      font-weight: 700; transition: transform 0.08s, opacity 0.15s;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: rgba(0,0,0,0.45);
+      border-bottom: 1px solid rgba(229,193,88,0.25);
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(6px);
+    }
+    .brand {
+      font-size: 16px; font-weight: 900; letter-spacing: 1.5px; color: var(--gold);
+      user-select: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      font-size: 11px; padding: 5px 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: var(--muted);
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f39c12; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.err { background: var(--danger); }
+    .icon-btn {
+      background: rgba(255,255,255,0.1); color: var(--text);
+      padding: 6px 10px; font-size: 12px; border-radius: 8px;
+    }
+
+    /* Main Container */
+    main { max-width: 720px; margin: 0 auto; padding: 14px 12px 96px; }
+    .card-box {
+      background: var(--panel); border: 1px solid rgba(229,193,88,0.28);
+      border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    /* Lobby */
+    .lobby-title { text-align: center; margin: 0 0 14px; color: var(--gold); font-size: 20px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.35); color: #fff; font-size: 16px; outline: none;
+    }
+    .field input:focus { border-color: var(--gold); }
+    .btn-primary {
+      width: 100%; padding: 13px; font-size: 15px;
+      background: linear-gradient(135deg, #f1d37a, #c69a2b); color: #1a1302;
+    }
+    .btn-secondary {
+      width: 100%; padding: 12px; font-size: 14px;
+      background: rgba(255,255,255,0.12); color: var(--text);
+    }
+    .divider {
+      text-align: center; color: var(--muted); font-size: 12px;
+      margin: 14px 0; position: relative;
+    }
+    .join-row { display: flex; gap: 8px; }
+    .join-row input { text-transform: uppercase; letter-spacing: 3px; font-weight: 800; text-align: center; }
+    .join-row button { width: auto; padding: 0 20px; white-space: nowrap; }
+
+    /* Table */
+    .room-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; padding: 10px 12px;
+      background: rgba(0,0,0,0.32); border-radius: 12px; font-size: 13px;
+    }
+    .room-code { font-weight: 900; color: var(--gold); letter-spacing: 2px; font-size: 15px; }
+    .room-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      padding: 6px 10px; font-size: 12px; border-radius: 8px;
+      background: rgba(255,255,255,0.12); color: #fff;
+    }
+    .mini-btn.gold { background: var(--gold); color: #1a1302; }
+    .mini-btn.danger { background: rgba(231,76,60,0.25); color: #ff8d81; }
+
+    /* Dealer & Players */
+    .section-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between;
+    }
+    .dealer-area {
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(229,193,88,0.22);
+      border-radius: 14px; padding: 12px; margin-bottom: 14px; text-align: center;
+    }
+    .players-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .player-seat {
+      background: rgba(0,0,0,0.3); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 10px; position: relative; transition: border-color 0.2s;
+    }
+    .player-seat.active-turn {
+      border-color: var(--gold); box-shadow: 0 0 14px rgba(229,193,88,0.35);
+    }
+    .player-seat.is-me { background: rgba(229,193,88,0.08); }
+    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
+    .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .p-chips { color: var(--gold); font-weight: 700; font-size: 12px; }
+    .p-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    }
+    .badge.win { background: rgba(46,204,113,0.25); color: #6ef2a4; }
+    .badge.lose { background: rgba(231,76,60,0.25); color: #ff8d81; }
+    .badge.push { background: rgba(255,255,255,0.18); color: #ddd; }
+    .badge.turn { background: var(--gold); color: #1a1302; }
+
+    /* Playing Cards */
+    .cards-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 68px; align-items: center; }
+    .playing-card {
+      width: 46px; height: 66px; border-radius: 7px; background: #fff; color: #111;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 4px 5px; font-weight: 800; font-size: 14px; position: relative;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.45); user-select: none;
+    }
+    .playing-card.red { color: #d63031; }
+    .playing-card .suit-center { font-size: 18px; align-self: center; line-height: 1; }
+    .playing-card.back {
+      background: repeating-linear-gradient(45deg, #1b3b6f, #1b3b6f 6px, #12284d 6px, #12284d 12px);
+      border: 2px solid #e5c158; color: transparent;
+    }
+    /* Secret X-Ray overlay on hidden card */
+    .xray-tag {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.62); border-radius: 5px;
+      color: #7effb2; font-size: 13px; font-weight: 900; line-height: 1.1;
+      text-shadow: 0 0 6px #000;
+    }
+    .xray-tag.red { color: #ff8a8a; }
+
+    /* Controls Dock */
+    .controls-dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 15;
+      background: rgba(5, 16, 10, 0.94); border-top: 1px solid rgba(229,193,88,0.3);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(8px);
+    }
+    .controls-inner { max-width: 720px; margin: 0 auto; }
+    .bet-chips { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      padding: 7px 11px; border-radius: 999px; font-size: 12px;
+      background: rgba(229,193,88,0.16); color: var(--gold); border: 1px solid rgba(229,193,88,0.45);
+    }
+    .action-row { display: flex; gap: 8px; }
+    .action-row button { flex: 1; padding: 13px 6px; font-size: 14px; }
+    .btn-hit { background: #27ae60; color: #fff; }
+    .btn-stand { background: #c0392b; color: #fff; }
+    .btn-double { background: #d4a017; color: #1a1302; }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.88); color: var(--gold); padding: 9px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 50;
+      border: 1px solid rgba(229,193,88,0.4); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Hidden Cheat Unlock Input (invisible until triggered) */
+    #s-gate {
+      display: none; position: fixed; top: 52px; left: 12px; z-index: 60;
+      background: rgba(10,15,12,0.95); border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px; border-radius: 10px; gap: 6px; align-items: center;
+    }
+    #s-gate.open { display: flex; }
+    #s-gate input {
+      width: 90px; padding: 6px 8px; border-radius: 6px; border: 1px solid #444;
+      background: #000; color: #0f0; font-size: 14px; text-align: center;
+    }
+
+    /* Secret HUD (only exists when unlocked & visible) */
+    #s-hud {
+      display: none; position: fixed; right: 10px; bottom: 88px; z-index: 40;
+      background: rgba(5, 12, 8, 0.92); border: 1px solid rgba(46,204,113,0.45);
+      border-radius: 12px; padding: 9px 11px; width: 205px; font-size: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+    #s-hud.show { display: block; }
+    .s-hud-head {
+      display: flex; justify-content: space-between; align-items: center;
+      color: #6ef2a4; font-weight: 800; font-size: 11px; margin-bottom: 6px;
+    }
+    .s-next-cards { display: flex; gap: 5px; margin-bottom: 6px; }
+    .s-mini-card {
+      flex: 1; text-align: center; padding: 4px 2px; border-radius: 5px;
+      background: rgba(255,255,255,0.1); font-weight: 800; font-size: 12px;
+    }
+    .s-mini-card.red { color: #ff8a8a; }
+    .s-hint { font-size: 11px; color: #d8f5e3; }
+    .s-hint.bust { color: #ff7675; font-weight: 800; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="brandLogo">♠ ROYAL BLACKJACK</div>
+    <div class="header-right">
+      <div class="status-pill" id="statusPill" title="タップで再接続">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">接続中...</span>
+      </div>
+      <button class="icon-btn hidden" id="copyInviteBtn">招待URL</button>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <!-- Secret passcode gate -->
+  <div id="s-gate">
+    <input type="password" id="s-code" inputmode="numeric" maxlength="6" placeholder="CODE" />
+    <button class="mini-btn gold" id="s-submit">OK</button>
+    <button class="mini-btn" id="s-close">×</button>
+  </div>
+
+  <!-- Secret HUD -->
+  <div id="s-hud">
+    <div class="s-hud-head">
+      <span>NEXT DECK</span>
+      <button class="mini-btn" id="s-hide" style="padding:2px 6px;font-size:11px;">👁 隠す</button>
+    </div>
+    <div class="s-next-cards" id="s-next-list"></div>
+    <div class="s-hint" id="s-hit-preview"></div>
+  </div>
+
+  <main>
+    <!-- LOBBY -->
+    <section id="lobbyView" class="card-box">
+      <h2 class="lobby-title">オンライン対戦ロビー</h2>
+      <div class="field">
+        <label>プレイヤー名</label>
+        <input type="text" id="playerName" maxlength="12" placeholder="名前を入力" />
+      </div>
+      <button class="btn-primary" id="createRoomBtn" disabled>新しいルームを作る（ホスト）</button>
+      <div class="divider">または 友達のルームに参加</div>
+      <div class="join-row">
+        <input type="text" id="joinCodeInput" maxlength="6" placeholder="6桁コード" />
+        <button class="btn-primary" id="joinRoomBtn" disabled>参加</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);text-align:center;margin:14px 0 0;">
+        ※ 招待URLから開くとルームコードが自動入力されます
+      </p>
+    </section>
+
+    <!-- GAME TABLE -->
+    <section id="gameView" class="hidden">
+      <div class="room-bar">
+        <div>
+          ROOM: <span class="room-code" id="displayRoomCode">------</span>
+          <span id="roleBadge" class="badge push" style="margin-left:4px;"></span>
+        </div>
+        <div class="room-actions">
+          <button class="mini-btn hidden" id="addCpuBtn">+ CPU</button>
+          <button class="mini-btn hidden" id="skipTurnBtn">スキップ</button>
+          <button class="mini-btn danger" id="leaveRoomBtn">退出</button>
+        </div>
+      </div>
+
+      <!-- Dealer -->
+      <div class="dealer-area">
+        <div class="section-label">
+          <span>DEALER</span>
+          <span id="dealerScore">0</span>
+        </div>
+        <div class="cards-row" id="dealerCards"></div>
+      </div>
+
+      <!-- Players -->
+      <div class="section-label">
+        <span>PLAYERS</span>
+        <span id="phaseLabel">待機中</span>
+      </div>
+      <div class="players-grid" id="playersGrid"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Action Dock -->
+  <div class="controls-dock hidden" id="controlsDock">
+    <div class="controls-inner" id="controlsInner"></div>
+  </div>
+
+  <script>
+    // ====== CONFIG & BROKERS ======
+    const BROKERS = [
+      { name: "EMQX", url: "wss://broker.emqx.io:8084/mqtt" },
+      { name: "HiveMQ", url: "wss://broker.hivemq.com:8884/mqtt" }
+    ];
+    const SUITS = ["♠", "♥", "♦", "♣"];
+    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    const TOPIC_PREFIX = "royal_bj_v5/";
+
+    // ====== LOCAL STATE ======
+    const myId = "p_" + Math.random().toString(36).slice(2, 10);
+    let brokerIndex = 0;
+    let client = null;
+    let isConnected = false;
+    let roomCode = "";
+    let isHost = false;
+    let gameState = null;
+    let joinRetryTimer = null;
+    let heartbeatTimer = null;
+
+    // Secret state (hidden by default)
+    let sUnlocked = false;
+    let sVisible = false;
+    let logoClicks = [];
+
+    // ====== DOM ======
+    const $ = id => document.getElementById(id);
+    const toast = msg => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    };
+
+    // ====== MQTT CONNECTION ======
+    function connectBroker(idx = 0) {
+      brokerIndex = idx % BROKERS.length;
+      const b = BROKERS[brokerIndex];
+      if (client) { try { client.end(true); } catch(e){} }
+      setStatus("connecting", `接続中 (${b.name})...`);
+      isConnected = false;
+      updateLobbyButtons();
+
+      const c = mqtt.connect(b.url, {
+        clientId: "rbj_" + Math.random().toString(36).slice(2, 10),
+        clean: true,
+        connectTimeout: 6000,
+        reconnectPeriod: 0
+      });
+      client = c;
+
+      const fallbackTimer = setTimeout(() => {
+        if (!isConnected && client === c) {
+          c.end(true);
+          connectBroker(brokerIndex + 1);
+        }
+      }, 6500);
+
+      c.on("connect", () => {
+        clearTimeout(fallbackTimer);
+        isConnected = true;
+        setStatus("ok", `接続OK (${b.name})`);
+        updateLobbyButtons();
+        if (roomCode) subscribeRoom(roomCode);
+      });
+
+      c.on("error", () => {
+        clearTimeout(fallbackTimer);
+        if (client === c && !isConnected) {
+          c.end(true);
+          setTimeout(() => connectBroker(brokerIndex + 1), 1000);
+        }
+      });
+
+      c.on("close", () => {
+        if (client === c && isConnected) {
+          isConnected = false;
+          setStatus("err", "切断（タップで再接続）");
+          updateLobbyButtons();
+        }
+      });
+
+      c.on("message", (topic, payload) => {
+        try {
+          const msg = JSON.parse(payload.toString());
+          handleMessage(topic, msg);
+        } catch(e) {}
+      });
+    }
+
+    function setStatus(state, text) {
+      $("statusText").textContent = text;
+      $("statusDot").className = "dot " + (state === "ok" ? "ok" : state === "err" ? "err" : "");
+    }
+
+    function updateLobbyButtons() {
+      $("createRoomBtn").disabled = !isConnected;
+      $("joinRoomBtn").disabled = !isConnected;
+    }
+
+    function subscribeRoom(code) {
+      if (!client || !isConnected) return;
+      client.subscribe(`${TOPIC_PREFIX}${code}/state`);
+      if (isHost) client.subscribe(`${TOPIC_PREFIX}${code}/action`);
+    }
+
+    function publishState() {
+      if (!isHost || !client || !isConnected || !gameState) return;
+      gameState.updatedAt = Date.now();
+      client.publish(`${TOPIC_PREFIX}${roomCode}/state`, JSON.stringify(gameState), { retain: false });
+      render();
+    }
+
+    function sendAction(type, data = {}) {
+      if (!roomCode) return;
+      const payload = { from: myId, type, ...data };
+      if (isHost) {
+        processHostAction(payload);
+      } else if (client && isConnected) {
+        client.publish(`${TOPIC_PREFIX}${roomCode}/action`, JSON.stringify(payload));
+      }
+    }
+
+    // ====== DECK & SCORE HELPERS ======
+    function createDeck(numDecks = 4) {
+      const deck = [];
+      for (let d = 0; d < numDecks; d++) {
+        for (const s of SUITS) {
+          for (const r of RANKS) deck.push({ s, r });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function drawCard(state) {
+      if (state.deck.length < 20) state.deck = createDeck(4);
+      return state.deck.shift();
+    }
+
+    function calcHand(cards) {
+      let total = 0, aces = 0;
+      for (const c of cards) {
+        if (c.r === "A") { total += 11; aces++; }
+        else if (["K","Q","J"].includes(c.r)) total += 10;
+        else total += parseInt(c.r, 10);
+      }
+      while (total > 21 && aces > 0) { total -= 10; aces--; }
+      return total;
+    }
+
+    function isRed(suit) { return suit === "♥" || suit === "♦"; }
+
+    // ====== HOST GAME ENGINE ======
+    function createInitialState(code, hostName) {
+      return {
+        roomCode: code,
+        hostId: myId,
+        phase: "betting", // betting | playing | dealer | result
+        deck: createDeck(4),
+        dealer: { cards: [], hideHole: true },
+        turnIndex: 0,
+        players: [{
+          id: myId, name: hostName, isCpu: false, chips: 1000,
+          bet: 100, ready: false, hand: [], status: "betting", result: ""
+        }],
+        updatedAt: Date.now()
+      };
+    }
+
+    function processHostAction(msg) {
+      if (!gameState) return;
+      const st = gameState;
+
+      if (msg.type === "join") {
+        let p = st.players.find(x => x.id === msg.from);
+        if (!p) {
+          if (st.players.length >= 5) return;
+          const inProgress = st.phase !== "betting";
+          p = {
+            id: msg.from,
+            name: (msg.name || "ゲスト").slice(0, 12),
+            isCpu: false,
+            chips: 1000,
+            bet: 100,
+            ready: false,
+            hand: [],
+            status: inProgress ? "waiting" : "betting",
+            result: inProgress ? "次局から参加" : ""
+          };
+          st.players.push(p);
+        }
+        publishState();
+        return;
+      }
+
+      if (msg.type === "leave") {
+        const idx = st.players.findIndex(x => x.id === msg.from);
+        if (idx !== -1) {
+          st.players.splice(idx, 1);
+          if (st.phase === "playing") advanceTurn();
+          else publishState();
+        }
+        return;
+      }
+
+      const p = st.players.find(x => x.id === msg.from);
+      if (!p) return;
+
+      if (msg.type === "bet" && st.phase === "betting") {
+        const amt = Math.max(10, Math.min(p.chips, Number(msg.amount) || 100));
+        p.bet = amt;
+        p.ready = true;
+        // Auto-start if all non-cpu players are ready
+        if (st.players.filter(x => !x.isCpu).every(x => x.ready)) {
+          startRound();
+        } else {
+          publishState();
+        }
+      } else if (msg.type === "hit" && st.phase === "playing" && st.players[st.turnIndex]?.id === p.id) {
+        p.hand.push(drawCard(st));
+        const val = calcHand(p.hand);
+        if (val > 21) { p.status = "bust"; advanceTurn(); }
+        else if (val === 21) { p.status = "stand"; advanceTurn(); }
+        else publishState();
+      } else if (msg.type === "stand" && st.phase === "playing" && st.players[st.turnIndex]?.id === p.id) {
+        p.status = "stand";
+        advanceTurn();
+      } else if (msg.type === "double" && st.phase === "playing" && st.players[st.turnIndex]?.id === p.id) {
+        if (p.hand.length === 2 && p.chips >= p.bet) {
+          p.chips -= p.bet;
+          p.bet *= 2;
+          p.hand.push(drawCard(st));
+          p.status = calcHand(p.hand) > 21 ? "bust" : "stand";
+          advanceTurn();
+        }
+      }
+    }
+
+    function startRound() {
+      const st = gameState;
+      st.phase = "playing";
+      st.dealer = { cards: [drawCard(st), drawCard(st)], hideHole: true };
+      for (const p of st.players) {
+        if (p.chips < 10) p.chips = 500; //破産救済
+        if (p.isCpu) p.bet = Math.min(p.chips, 100);
+        p.bet = Math.min(p.chips, Math.max(10, p.bet || 100));
+        p.chips -= p.bet;
+        p.hand = [drawCard(st), drawCard(st)];
+        p.ready = false;
+        p.result = "";
+        p.status = calcHand(p.hand) === 21 ? "blackjack" : "playing";
+      }
+      st.turnIndex = -1;
+      advanceTurn();
+    }
+
+    function advanceTurn() {
+      const st = gameState;
+      let next = st.turnIndex + 1;
+      while (next < st.players.length && st.players[next].status !== "playing") {
+        next++;
+      }
+      if (next >= st.players.length) {
+        runDealerTurn();
+      } else {
+        st.turnIndex = next;
+        publishState();
+        if (st.players[next].isCpu) {
+          setTimeout(runCpuMove, 700);
+        }
+      }
+    }
+
+    function runCpuMove() {
+      if (!isHost || !gameState || gameState.phase !== "playing") return;
+      const cpu = gameState.players[gameState.turnIndex];
+      if (!cpu || !cpu.isCpu) return;
+      if (calcHand(cpu.hand) < 17) {
+        cpu.hand.push(drawCard(gameState));
+        if (calcHand(cpu.hand) > 21) { cpu.status = "bust"; advanceTurn(); }
+        else { publishState(); setTimeout(runCpuMove, 650); }
+      } else {
+        cpu.status = "stand";
+        advanceTurn();
+      }
+    }
+
+    function runDealerTurn() {
+      const st = gameState;
+      st.phase = "dealer";
+      st.dealer.hideHole = false;
+      while (calcHand(st.dealer.cards) < 17) {
+        st.dealer.cards.push(drawCard(st));
+      }
+      const dVal = calcHand(st.dealer.cards);
+      for (const p of st.players) {
+        if (p.status === "waiting") continue;
+        const pVal = calcHand(p.hand);
+        if (p.status === "bust") {
+          p.result = "LOSE (BUST)";
+        } else if (p.status === "blackjack" && !(dVal === 21 && st.dealer.cards.length === 2)) {
+          p.chips += Math.floor(p.bet * 2.5);
+          p.result = "BLACKJACK!";
+        } else if (dVal > 21 || pVal > dVal) {
+          p.chips += p.bet * 2;
+          p.result = "WIN";
+        } else if (pVal === dVal) {
+          p.chips += p.bet;
+          p.result = "PUSH";
+        } else {
+          p.result = "LOSE";
+        }
+      }
+      st.phase = "result";
+      publishState();
+    }
+
+    function resetForNextRound() {
+      if (!isHost || !gameState) return;
+      const st = gameState;
+      st.phase = "betting";
+      st.dealer = { cards: [], hideHole: true };
+      for (const p of st.players) {
+        if (p.chips < 10) p.chips = 500;
+        p.hand = [];
+        p.status = "betting";
+        p.ready = false;
+        p.result = "";
+        p.bet = Math.min(p.chips, p.bet || 100);
+      }
+      publishState();
+    }
+
+    // ====== MESSAGE HANDLER ======
+    function handleMessage(topic, msg) {
+      if (topic.endsWith("/action") && isHost) {
+        processHostAction(msg);
+      } else if (topic.endsWith("/state") && !isHost) {
+        gameState = msg;
+        if (joinRetryTimer) {
+          clearInterval(joinRetryTimer);
+          joinRetryTimer = null;
+          enterGameView();
+          toast("ルームに参加しました！");
+        }
+        render();
+      }
+    }
+
+    // ====== RENDER ======
+    function renderCardHtml(card, hidden = false) {
+      if (hidden) {
+        let xray = "";
+        if (sUnlocked && sVisible && card) {
+          xray = `<div class="xray-tag ${isRed(card.s) ? "red" : ""}"><span>${card.r}</span><span>${card.s}</span></div>`;
+        }
+        return `<div class="playing-card back">${xray}</div>`;
+      }
+      const cls = isRed(card.s) ? "playing-card red" : "playing-card";
+      return `<div class="${cls}"><div>${card.r}</div><div class="suit-center">${card.s}</div></div>`;
+    }
+
+    function render() {
+      if (!gameState) return;
+      const st = gameState;
+      $("displayRoomCode").textContent = st.roomCode;
+      $("roleBadge").textContent = isHost ? "HOST" : "GUEST";
+      $("addCpuBtn").classList.toggle("hidden", !isHost || st.players.length >= 5);
+      $("skipTurnBtn").classList.toggle("hidden", !isHost || st.phase !== "playing");
+
+      const phaseMap = { betting: "ベット受付中", playing: "プレイ中", dealer: "ディーラー中", result: "結果発表" };
+      $("phaseLabel").textContent = phaseMap[st.phase] || "";
+
+      // Dealer
