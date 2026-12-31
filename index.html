@@ -9,7 +9,7 @@
       --felt: #0b4a2b;
       --felt-dark: #062c19;
       --gold: #e5c158;
-      --panel: rgba(8, 22, 15, 0.9);
+      --panel: rgba(8, 22, 15, 0.92);
       --text: #f3f7f4;
       --muted: #9bb8a8;
       --danger: #e74c3c;
@@ -56,7 +56,7 @@
       padding: 6px 10px; font-size: 12px; border-radius: 8px;
     }
 
-    main { max-width: 720px; margin: 0 auto; padding: 14px 12px 102px; }
+    main { max-width: 740px; margin: 0 auto; padding: 14px 12px 118px; }
     .card-box {
       background: var(--panel); border: 1px solid rgba(229,193,88,0.28);
       border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
@@ -64,13 +64,13 @@
     .lobby-title { text-align: center; margin: 0 0 14px; color: var(--gold); font-size: 20px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .field input, .join-row input {
-      width: 100%; padding: 12px; border-radius: 10px;
+    .field input, .join-row input, select, .chat-input-row input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(0,0,0,0.38); color: #fff; font-size: 16px; outline: none;
+      background: rgba(0,0,0,0.42); color: #fff; font-size: 15px; outline: none;
     }
-    .field input:focus, .join-row input:focus { border-color: var(--gold); }
-    .field input::placeholder, .join-row input::placeholder { color: rgba(255,255,255,0.42); }
+    .field input:focus, .join-row input:focus, select:focus, .chat-input-row input:focus { border-color: var(--gold); }
+    .field input::placeholder, .join-row input::placeholder, .chat-input-row input::placeholder { color: rgba(255,255,255,0.42); }
     .btn-primary {
       width: 100%; padding: 13px; font-size: 15px;
       background: linear-gradient(135deg, #f1d37a, #c69a2b); color: #1a1302;
@@ -98,17 +98,73 @@
 
     .room-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 12px; padding: 10px 12px;
-      background: rgba(0,0,0,0.32); border-radius: 12px; font-size: 13px;
+      gap: 8px; margin-bottom: 8px; padding: 10px 12px;
+      background: rgba(0,0,0,0.34); border-radius: 12px; font-size: 13px;
     }
     .room-code { font-weight: 900; color: var(--gold); letter-spacing: 2px; font-size: 15px; }
     .room-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .mini-btn {
       padding: 6px 10px; font-size: 12px; border-radius: 8px;
-      background: rgba(255,255,255,0.12); color: #fff;
+      background: rgba(255,255,255,0.12); color: #fff; position: relative;
     }
     .mini-btn.gold { background: var(--gold); color: #1a1302; }
     .mini-btn.danger { background: rgba(231,76,60,0.25); color: #ff8d81; }
+    .unread-dot {
+      position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px;
+      padding: 0 5px; border-radius: 999px; background: #e74c3c; color: #fff;
+      font-size: 10px; font-weight: 900; line-height: 18px; text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .rules-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .rule-tag {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700;
+      background: rgba(229,193,88,0.16); color: var(--gold); border: 1px solid rgba(229,193,88,0.35);
+    }
+    .rule-tag.hot {
+      background: rgba(231,76,60,0.22); color: #ff9c92; border-color: rgba(231,76,60,0.5);
+    }
+
+    /* Quick Shout Bar */
+    .quick-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px;
+      margin-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .quick-bar::-webkit-scrollbar { display: none; }
+    .quick-btn {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 12px;
+      background: rgba(0,0,0,0.36); color: #f3f7f4;
+      border: 1px solid rgba(229,193,88,0.32); white-space: nowrap;
+    }
+    .quick-btn:hover { background: rgba(229,193,88,0.2); }
+
+    /* Floating Shout Popups */
+    #shoutLayer {
+      position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
+      z-index: 65; pointer-events: none; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; width: 92vw; max-width: 420px;
+    }
+    .shout-pop {
+      background: linear-gradient(135deg, rgba(16, 36, 24, 0.96), rgba(6, 16, 10, 0.96));
+      border: 2px solid var(--gold); color: #fff;
+      padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 900;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.6), 0 0 18px rgba(229,193,88,0.32);
+      animation: shoutIn 0.28s cubic-bezier(0.2, 1.35, 0.4, 1) forwards, shoutOut 0.35s ease 2.4s forwards;
+      text-align: center; max-width: 100%; word-break: break-word;
+    }
+    .shout-pop .s-who {
+      color: var(--gold); font-size: 11px; font-weight: 800; margin-right: 6px;
+    }
+    @keyframes shoutIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.75); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shoutOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-20px) scale(0.9); }
+    }
 
     .section-label {
       font-size: 11px; letter-spacing: 1.5px; color: var(--muted);
@@ -119,20 +175,36 @@
       border-radius: 14px; padding: 12px; margin-bottom: 14px; text-align: center;
     }
     .players-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
       gap: 10px; margin-bottom: 14px;
     }
     .player-seat {
-      background: rgba(0,0,0,0.3); border: 1.5px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.32); border: 1.5px solid rgba(255,255,255,0.1);
       border-radius: 14px; padding: 10px; position: relative;
     }
     .player-seat.active-turn {
       border-color: var(--gold); box-shadow: 0 0 14px rgba(229,193,88,0.35);
     }
     .player-seat.is-me { background: rgba(229,193,88,0.08); }
-    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
-    .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .seat-bubble {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: #fff; color: #111; font-size: 11px; font-weight: 800;
+      padding: 4px 10px; border-radius: 12px; white-space: nowrap;
+      max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 5;
+      border: 2px solid var(--gold); pointer-events: none;
+    }
+    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; gap: 4px; }
+    .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+    .p-head-r { display: flex; align-items: center; gap: 5px; }
     .p-chips { color: var(--gold); font-weight: 700; font-size: 12px; }
+    .p-chips.neg { color: #ff7675; }
+    .kick-btn {
+      width: 20px; height: 20px; border-radius: 50%; padding: 0;
+      background: rgba(231,76,60,0.32); color: #ff9c92; font-size: 12px;
+      line-height: 20px; text-align: center;
+    }
+    .p-debt { font-size: 10px; color: #ff9c92; margin-bottom: 4px; text-align: right; }
     .p-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-top: 6px; gap: 4px; }
     .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
     .badge.win { background: rgba(46,204,113,0.25); color: #6ef2a4; }
@@ -163,11 +235,11 @@
 
     .controls-dock {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 15;
-      background: rgba(5, 16, 10, 0.94); border-top: 1px solid rgba(229,193,88,0.3);
+      background: rgba(5, 16, 10, 0.95); border-top: 1px solid rgba(229,193,88,0.3);
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
       backdrop-filter: blur(8px);
     }
-    .controls-inner { max-width: 720px; margin: 0 auto; }
+    .controls-inner { max-width: 740px; margin: 0 auto; }
     .bet-chips { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
     .chip-btn {
       padding: 7px 11px; border-radius: 999px; font-size: 12px;
@@ -179,10 +251,73 @@
     .btn-stand { background: #c0392b; color: #fff; }
     .btn-double { background: #d4a017; color: #1a1302; }
 
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.72);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto;
+      background: #0a1f14; border: 1px solid rgba(229,193,88,0.4);
+      border-radius: 16px; padding: 16px; box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .lev-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+    .lev-btn {
+      padding: 9px 4px; font-size: 13px; border-radius: 8px;
+      background: rgba(255,255,255,0.09); color: var(--text);
+    }
+    .lev-btn.active { background: var(--gold); color: #1a1302; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; gap: 10px;
+    }
+    .toggle-row small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); }
+
+    .debt-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.06);
+      margin-bottom: 7px; font-size: 12px;
+    }
+    .quick-amts { display: flex; gap: 6px; margin: 8px 0 12px; flex-wrap: wrap; }
+
+    /* Chat Modal */
+    .chat-log {
+      height: 240px; overflow-y: auto; padding: 8px; border-radius: 10px;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1);
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .chat-msg { display: flex; flex-direction: column; max-width: 84%; }
+    .chat-msg.mine { align-self: flex-end; align-items: flex-end; }
+    .chat-msg.other { align-self: flex-start; align-items: flex-start; }
+    .chat-meta { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .chat-bubble {
+      padding: 7px 11px; border-radius: 12px; font-size: 13px; line-height: 1.4;
+      word-break: break-word; background: rgba(255,255,255,0.12); color: #fff;
+    }
+    .chat-msg.mine .chat-bubble {
+      background: linear-gradient(135deg, #e5c158, #b88c24); color: #1a1302; font-weight: 700;
+    }
+    .chat-msg.shout .chat-bubble {
+      border: 1px solid var(--gold); font-weight: 800;
+    }
+    .chat-presets {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 10px 12px; font-size: 14px; }
+    .chat-input-row button { padding: 0 16px; white-space: nowrap; }
+
     #toast {
       position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
       background: rgba(0,0,0,0.9); color: var(--gold); padding: 9px 16px;
-      border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 50;
+      border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 80;
       border: 1px solid rgba(229,193,88,0.4); opacity: 0; pointer-events: none;
       transition: opacity 0.2s; max-width: 92vw; text-align: center;
     }
@@ -200,7 +335,7 @@
     }
 
     #s-hud {
-      display: none; position: fixed; right: 10px; bottom: 88px; z-index: 40;
+      display: none; position: fixed; right: 10px; bottom: 92px; z-index: 40;
       background: rgba(5, 12, 8, 0.94); border: 1px solid rgba(46,204,113,0.45);
       border-radius: 12px; padding: 9px 11px; width: 205px; font-size: 12px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.6);
@@ -235,6 +370,7 @@
   </header>
 
   <div id="toast"></div>
+  <div id="shoutLayer"></div>
 
   <div id="s-gate">
     <input type="password" id="s-code" inputmode="numeric" maxlength="6" placeholder="CODE" />
@@ -249,6 +385,81 @@
     </div>
     <div class="s-next-cards" id="s-next-list"></div>
     <div class="s-hint" id="s-hit-preview"></div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">⚡ レバレッジ＆特殊ルール</span>
+        <button class="mini-btn" id="closeRulesBtn">閉じる</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+        レバレッジ倍率（勝敗の損益がN倍／負け時は追証あり）
+      </div>
+      <div class="lev-grid" id="levGrid"></div>
+
+      <div class="toggle-row">
+        <div><strong>5カードチャーリー</strong><small>バーストせず5枚引いたら即勝利</small></div>
+        <input type="checkbox" id="ruleFiveCard" />
+      </div>
+      <div class="toggle-row">
+        <div><strong>ブラックジャック 3倍配当</strong><small>通常2.5倍のところ3倍（純利益2倍）</small></div>
+        <input type="checkbox" id="ruleBj3x" />
+      </div>
+      <div class="toggle-row">
+        <div><strong>いつでもダブルダウン</strong><small>3枚目以降でもダブル可能</small></div>
+        <input type="checkbox" id="ruleFreeDouble" />
+      </div>
+      <div class="toggle-row" style="border-bottom:none;">
+        <div><strong>同点(PUSH)はディーラー勝ち</strong><small>引き分けでもベット没収のハードモード</small></div>
+        <input type="checkbox" id="rulePushLose" />
+      </div>
+      <div id="rulesHostNote" style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Bank / Loan Modal -->
+  <div id="bankModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">💰 チップの貸し借り</span>
+        <button class="mini-btn" id="closeBankBtn">閉じる</button>
+      </div>
+      <div class="field">
+        <label>貸す相手を選ぶ</label>
+        <select id="lendTarget"></select>
+      </div>
+      <div class="field" style="margin-bottom:6px;">
+        <label>貸す金額（手持ち: <span id="bankMyChips" style="color:var(--gold);">$0</span>）</label>
+        <input type="number" id="lendAmount" min="10" step="50" value="200" />
+      </div>
+      <div class="quick-amts">
+        <button class="chip-btn" data-amt="100">$100</button>
+        <button class="chip-btn" data-amt="500">$500</button>
+        <button class="chip-btn" data-amt="1000">$1000</button>
+      </div>
+      <button class="btn-primary" id="lendSendBtn">この相手に貸す</button>
+
+      <div class="divider">現在の貸し借り一覧</div>
+      <div id="debtList"></div>
+    </div>
+  </div>
+
+  <!-- Chat Modal -->
+  <div id="chatModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">💬 ルームチャット</span>
+        <button class="mini-btn" id="closeChatBtn">閉じる</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-presets" id="chatPresets"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" maxlength="60" placeholder="コメントを入力..." />
+        <button class="mini-btn gold" id="chatSendBtn">送信</button>
+      </div>
+    </div>
   </div>
 
   <main>
@@ -277,11 +488,19 @@
           <span id="roleBadge" class="badge push" style="margin-left:4px;"></span>
         </div>
         <div class="room-actions">
+          <button class="mini-btn" id="openChatBtn">💬 チャット<span class="unread-dot hidden" id="chatUnread">0</span></button>
+          <button class="mini-btn gold" id="openBankBtn">💰 貸し借り</button>
+          <button class="mini-btn" id="openRulesBtn">⚡ ルール</button>
           <button class="mini-btn hidden" id="addCpuBtn">+ CPU</button>
           <button class="mini-btn hidden" id="skipTurnBtn">スキップ</button>
           <button class="mini-btn danger" id="leaveRoomBtn">退出</button>
         </div>
       </div>
+
+      <div class="rules-strip" id="rulesStrip"></div>
+
+      <!-- One-tap Quick Shouts -->
+      <div class="quick-bar" id="quickShoutBar"></div>
 
       <div class="dealer-area">
         <div class="section-label">
@@ -307,7 +526,6 @@
     (function () {
       const $ = id => document.getElementById(id);
 
-      // ====== SAFE STORAGE & ESCAPE ======
       const safeGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
       const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
       const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -328,9 +546,7 @@
         if (!msg) { el.classList.add("hidden"); el.innerHTML = ""; return; }
         el.className = "notice-box" + (isErr ? " err" : "");
         el.innerHTML = esc(msg) + (showRetry ? `<br><button id="retryConnBtn">再接続する</button>` : "");
-        if (showRetry) {
-          $("retryConnBtn").onclick = () => connectBroker(brokerIndex + 1, 0);
-        }
+        if (showRetry) $("retryConnBtn").onclick = () => connectBroker(brokerIndex + 1, 0);
       };
 
       window.addEventListener("error", e => {
@@ -341,14 +557,9 @@
       // ====== ZERO-DEP MQTT 3.1.1 OVER WEBSOCKET ======
       class MiniMQTT {
         constructor(url, clientId) {
-          this.url = url;
-          this.clientId = clientId;
-          this.ws = null;
-          this.pktId = 1;
-          this.buf = new Uint8Array(0);
-          this.pingTimer = null;
-          this.enc = new TextEncoder();
-          this.dec = new TextDecoder();
+          this.url = url; this.clientId = clientId; this.ws = null;
+          this.pktId = 1; this.buf = new Uint8Array(0); this.pingTimer = null;
+          this.enc = new TextEncoder(); this.dec = new TextDecoder();
           this.handlers = { connect: [], message: [], error: [], close: [] };
         }
         on(ev, fn) { if (this.handlers[ev]) this.handlers[ev].push(fn); return this; }
@@ -356,28 +567,19 @@
         strBytes(s) {
           const b = this.enc.encode(s);
           const out = new Uint8Array(2 + b.length);
-          out[0] = (b.length >> 8) & 0xff;
-          out[1] = b.length & 0xff;
-          out.set(b, 2);
-          return out;
+          out[0] = (b.length >> 8) & 0xff; out[1] = b.length & 0xff;
+          out.set(b, 2); return out;
         }
         encLen(n) {
           const out = [];
-          do {
-            let d = n % 128;
-            n = Math.floor(n / 128);
-            if (n > 0) d |= 0x80;
-            out.push(d);
-          } while (n > 0);
+          do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 0x80; out.push(d); } while (n > 0);
           return out;
         }
         buildPacket(typeByte, parts) {
-          let total = 0;
-          for (const p of parts) total += p.length;
+          let total = 0; for (const p of parts) total += p.length;
           const rem = this.encLen(total);
           const pkt = new Uint8Array(1 + rem.length + total);
-          pkt[0] = typeByte;
-          pkt.set(rem, 1);
+          pkt[0] = typeByte; pkt.set(rem, 1);
           let off = 1 + rem.length;
           for (const p of parts) { pkt.set(p, off); off += p.length; }
           return pkt;
@@ -392,10 +594,8 @@
           this.ws.onmessage = ev => {
             const chunk = new Uint8Array(ev.data);
             const merged = new Uint8Array(this.buf.length + chunk.length);
-            merged.set(this.buf, 0);
-            merged.set(chunk, this.buf.length);
-            this.buf = merged;
-            this.parseBuffer();
+            merged.set(this.buf, 0); merged.set(chunk, this.buf.length);
+            this.buf = merged; this.parseBuffer();
           };
           this.ws.onerror = () => this.emit("error", "WSエラー");
           this.ws.onclose = () => { this.stopPing(); this.emit("close"); };
@@ -406,26 +606,18 @@
             let mult = 1, remLen = 0, idx = 1, b;
             do {
               if (idx >= this.buf.length) return;
-              b = this.buf[idx++];
-              remLen += (b & 0x7f) * mult;
+              b = this.buf[idx++]; remLen += (b & 0x7f) * mult;
               if (mult > 2097152 && (b & 0x80)) { this.buf = new Uint8Array(0); return; }
               mult *= 128;
             } while ((b & 0x80) !== 0);
-
             const frameLen = idx + remLen;
             if (this.buf.length < frameLen) return;
             const body = this.buf.slice(idx, frameLen);
             this.buf = this.buf.slice(frameLen);
-
             const msgType = byte0 >> 4;
             if (msgType === 2) {
-              if (body.length >= 2 && body[1] === 0) {
-                this.startPing();
-                this.emit("connect");
-              } else {
-                this.emit("error", "認証拒否(" + (body[1] ?? "?") + ")");
-                this.end(true);
-              }
+              if (body.length >= 2 && body[1] === 0) { this.startPing(); this.emit("connect"); }
+              else { this.emit("error", "認証拒否"); this.end(true); }
             } else if (msgType === 3) {
               if (body.length < 2) continue;
               const tLen = (body[0] << 8) | body[1];
@@ -440,8 +632,7 @@
         }
         subscribe(topic) {
           if (!this.ws || this.ws.readyState !== 1) return;
-          const id = this.pktId++;
-          if (this.pktId > 65535) this.pktId = 1;
+          const id = this.pktId++; if (this.pktId > 65535) this.pktId = 1;
           const vh = new Uint8Array([(id >> 8) & 0xff, id & 0xff]);
           this.ws.send(this.buildPacket(0x82, [vh, this.strBytes(topic), new Uint8Array([0])]));
         }
@@ -455,9 +646,7 @@
             if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xc0, 0x00]));
           }, 20000);
         }
-        stopPing() {
-          if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
-        }
+        stopPing() { if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; } }
         end(force) {
           this.stopPing();
           if (this.ws) {
@@ -477,28 +666,31 @@
       ];
       const SUITS = ["♠", "♥", "♦", "♣"];
       const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-      const TOPIC_PREFIX = "royal_bj_v6/";
+      const LEVERAGES = [1, 2, 3, 5, 10];
+      const QUICK_SHOUTS = [
+        "勝負だ！🔥", "頼む…！🙏", "バーストしろ！😈", "倍プッシュだ！⚡",
+        "貸して🥺", "ナイス！👏", "あちゃー💦", "GG！🎉"
+      ];
+      const TOPIC_PREFIX = "royal_bj_v8/";
 
       const myId = "p_" + Math.random().toString(36).slice(2, 10);
-      let brokerIndex = 0;
-      let client = null;
-      let isConnected = false;
-      let roomCode = "";
-      let isHost = false;
-      let gameState = null;
-      let joinRetryTimer = null;
-      let heartbeatTimer = null;
-      let draftBet = 100;
+      let brokerIndex = 0, client = null, isConnected = false;
+      let roomCode = "", isHost = false, gameState = null;
+      let joinRetryTimer = null, heartbeatTimer = null, draftBet = 100;
+      let lastEventTs = 0;
 
-      let sUnlocked = false;
-      let sVisible = false;
-      let logoClicks = [];
+      // Chat & Shout local state
+      let chatMessages = [];
+      let unreadCount = 0;
+      let seatBubbles = {}; // playerId -> { text, timer }
+      let lastChatSent = 0;
+
+      let sUnlocked = false, sVisible = false, logoClicks = [];
 
       function setStatus(state, text) {
         $("statusText").textContent = text;
         $("statusDot").className = "dot " + (state === "ok" ? "ok" : state === "err" ? "err" : "");
       }
-
       function updateLobbyButtons() {
         $("createRoomBtn").disabled = !isConnected;
         $("joinRoomBtn").disabled = !isConnected;
@@ -508,98 +700,65 @@
         brokerIndex = idx % BROKERS.length;
         const b = BROKERS[brokerIndex];
         if (client) { try { client.end(true); } catch (e) {} }
-        isConnected = false;
-        updateLobbyButtons();
+        isConnected = false; updateLobbyButtons();
         setStatus("connecting", `接続中 (${b.name})...`);
 
         if (typeof WebSocket === "undefined") {
           setStatus("err", "非対応ブラウザ");
-          setLobbyNotice("このブラウザはWebSocketに非対応です。SafariまたはChromeで開いてください。", true, false);
+          setLobbyNotice("SafariまたはChromeで開いてください。", true, false);
           return;
         }
-
         let c;
-        try {
-          c = new MiniMQTT(b.url, "rbj_" + Math.random().toString(36).slice(2, 10));
-        } catch (e) {
-          setStatus("err", "接続不可");
-          setLobbyNotice("接続初期化に失敗しました: " + (e.message || e), true, true);
-          return;
-        }
-        client = c;
-        let switched = false;
-        let connectedHere = false;
+        try { c = new MiniMQTT(b.url, "rbj_" + Math.random().toString(36).slice(2, 10)); }
+        catch (e) { setStatus("err", "接続不可"); setLobbyNotice("接続初期化失敗", true, true); return; }
 
+        client = c;
+        let switched = false, connectedHere = false;
         const tryNext = reason => {
           if (switched || client !== c) return;
-          switched = true;
-          clearTimeout(fallbackTimer);
-          c.end(true);
-          isConnected = false;
-          updateLobbyButtons();
+          switched = true; clearTimeout(fallbackTimer); c.end(true);
+          isConnected = false; updateLobbyButtons();
           const nextAttempts = attempts + 1;
           if (nextAttempts >= BROKERS.length * 2) {
             setStatus("err", "接続失敗（タップ）");
-            setLobbyNotice(`サーバーに接続できませんでした（${reason}）。Wi-Fiを切ってモバイル回線(4G/5G)で試すか、下のボタンで再接続してください。`, true, true);
+            setLobbyNotice(`接続できませんでした（${reason}）。回線を切り替えて再接続してください。`, true, true);
             return;
           }
           const nextIdx = (brokerIndex + 1) % BROKERS.length;
-          setLobbyNotice(`${b.name}に接続できないため、${BROKERS[nextIdx].name}へ切替中...`, false, false);
+          setLobbyNotice(`${b.name}へ接続できないため ${BROKERS[nextIdx].name} へ切替中...`, false, false);
           setTimeout(() => connectBroker(nextIdx, nextAttempts), 700);
         };
 
-        const fallbackTimer = setTimeout(() => {
-          if (!connectedHere) tryNext("タイムアウト");
-        }, 6500);
+        const fallbackTimer = setTimeout(() => { if (!connectedHere) tryNext("タイムアウト"); }, 6500);
 
         c.on("connect", () => {
           if (client !== c) return;
-          clearTimeout(fallbackTimer);
-          connectedHere = true;
-          isConnected = true;
-          setStatus("ok", `接続OK (${b.name})`);
-          setLobbyNotice("", false, false);
+          clearTimeout(fallbackTimer); connectedHere = true; isConnected = true;
+          setStatus("ok", `接続OK (${b.name})`); setLobbyNotice("", false, false);
           updateLobbyButtons();
           if (roomCode) subscribeRoom(roomCode);
         });
-
-        c.on("error", reason => {
-          if (client === c && !connectedHere) tryNext(reason || "通信ブロック");
-        });
-
+        c.on("error", reason => { if (client === c && !connectedHere) tryNext(reason || "通信ブロック"); });
         c.on("close", () => {
           if (client !== c) return;
-          if (!connectedHere) {
-            tryNext("回線切断");
-          } else {
-            isConnected = false;
-            setStatus("err", "切断（タップで再接続）");
-            updateLobbyButtons();
-          }
+          if (!connectedHere) tryNext("回線切断");
+          else { isConnected = false; setStatus("err", "切断（タップで再接続）"); updateLobbyButtons(); }
         });
-
-        c.on("message", (topic, payload) => {
-          try {
-            handleMessage(topic, JSON.parse(payload));
-          } catch (e) {}
-        });
-
-        try {
-          c.connect();
-        } catch (e) {
-          tryNext(e.message || "接続拒否");
-        }
+        c.on("message", (topic, payload) => { try { handleMessage(topic, JSON.parse(payload)); } catch (e) {} });
+        try { c.connect(); } catch (e) { tryNext(e.message || "接続拒否"); }
       }
 
       function subscribeRoom(code) {
         if (!client || !isConnected || !code) return;
         client.subscribe(`${TOPIC_PREFIX}${code}/state`);
+        client.subscribe(`${TOPIC_PREFIX}${code}/chat`);
         if (isHost) client.subscribe(`${TOPIC_PREFIX}${code}/action`);
       }
 
-      function publishState() {
+      function publishState(eventMsg = "") {
         if (!isHost || !client || !isConnected || !gameState) return;
         gameState.updatedAt = Date.now();
+        if (eventMsg) gameState.lastEvent = { ts: Date.now(), msg: eventMsg };
         client.publish(`${TOPIC_PREFIX}${roomCode}/state`, JSON.stringify(gameState));
         render();
       }
@@ -613,24 +772,120 @@
         }
       }
 
+      // ====== CHAT & SHOUT ======
+      function getMyName() {
+        const me = gameState?.players.find(x => x.id === myId);
+        return me ? me.name : ($("playerName").value.trim() || "プレイヤー");
+      }
+
+      function sendChat(text, isShout = false) {
+        const clean = String(text || "").trim().slice(0, 60);
+        if (!clean || !roomCode || !client || !isConnected) return;
+        const now = Date.now();
+        if (now - lastChatSent < 500) return;
+        lastChatSent = now;
+        const msg = { id: myId, name: getMyName(), text: clean, isShout, ts: now };
+        client.publish(`${TOPIC_PREFIX}${roomCode}/chat`, JSON.stringify(msg));
+      }
+
+      function showShoutPopup(name, text) {
+        const layer = $("shoutLayer");
+        const pop = document.createElement("div");
+        pop.className = "shout-pop";
+        pop.innerHTML = `<span class="s-who">${esc(name)}</span>${esc(text)}`;
+        layer.appendChild(pop);
+        while (layer.children.length > 3) layer.removeChild(layer.firstChild);
+        setTimeout(() => { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 2850);
+      }
+
+      function setSeatBubble(playerId, text) {
+        if (seatBubbles[playerId]?.timer) clearTimeout(seatBubbles[playerId].timer);
+        seatBubbles[playerId] = {
+          text,
+          timer: setTimeout(() => {
+            delete seatBubbles[playerId];
+            render();
+          }, 3500)
+        };
+        render();
+      }
+
+      function handleChatMessage(msg) {
+        if (!msg || !msg.text) return;
+        chatMessages.push(msg);
+        if (chatMessages.length > 50) chatMessages.shift();
+
+        // Always show bubble on sender's seat
+        if (msg.id) setSeatBubble(msg.id, msg.text);
+        // Pop up floating shout for preset shouts or when chat modal is closed
+        const chatClosed = $("chatModal").classList.contains("hidden");
+        if (msg.isShout || chatClosed) {
+          showShoutPopup(msg.name || "誰か", msg.text);
+        }
+        if (chatClosed && msg.id !== myId) {
+          unreadCount++;
+          updateUnreadBadge();
+        } else if (!chatClosed) {
+          renderChatLog();
+        }
+      }
+
+      function updateUnreadBadge() {
+        const badge = $("chatUnread");
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      function renderChatLog() {
+        const el = $("chatLog");
+        if (!chatMessages.length) {
+          el.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;margin:auto;">まだコメントはありません</div>`;
+          return;
+        }
+        el.innerHTML = chatMessages.map(m => {
+          const isMe = m.id === myId;
+          const d = new Date(m.ts || Date.now());
+          const t = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+          return `
+            <div class="chat-msg ${isMe ? "mine" : "other"} ${m.isShout ? "shout" : ""}">
+              <div class="chat-meta">${esc(m.name)} ・ ${t}</div>
+              <div class="chat-bubble">${esc(m.text)}</div>
+            </div>`;
+        }).join("");
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function initQuickShouts() {
+        const barHtml = QUICK_SHOUTS.map((s, i) => `<button class="quick-btn" data-qi="${i}">${esc(s)}</button>`).join("");
+        $("quickShoutBar").innerHTML = barHtml;
+        $("chatPresets").innerHTML = barHtml;
+        const bind = container => {
+          container.querySelectorAll(".quick-btn").forEach(btn => {
+            btn.onclick = () => sendChat(QUICK_SHOUTS[Number(btn.dataset.qi)], true);
+          });
+        };
+        bind($("quickShoutBar"));
+        bind($("chatPresets"));
+      }
+
       // ====== GAME ENGINE ======
       function createDeck(numDecks = 4) {
         const deck = [];
-        for (let d = 0; d < numDecks; d++) {
-          for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
-        }
+        for (let d = 0; d < numDecks; d++) for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
         for (let i = deck.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [deck[i], deck[j]] = [deck[j], deck[i]];
         }
         return deck;
       }
-
       function drawCard(st) {
         if (st.deck.length < 20) st.deck = createDeck(4);
         return st.deck.shift();
       }
-
       function calcHand(cards) {
         let total = 0, aces = 0;
         for (const c of cards) {
@@ -641,7 +896,6 @@
         while (total > 21 && aces > 0) { total -= 10; aces--; }
         return total;
       }
-
       const isRed = suit => suit === "♥" || suit === "♦";
 
       function createInitialState(code, hostName) {
@@ -652,6 +906,16 @@
           deck: createDeck(4),
           dealer: { cards: [], hideHole: true },
           turnIndex: 0,
+          rules: {
+            leverage: 1,
+            fiveCardCharlie: false,
+            bj3x: false,
+            freeDouble: false,
+            pushLose: false
+          },
+          debts: [],
+          kicked: [],
+          lastEvent: null,
           players: [{
             id: myId, name: hostName, isCpu: false, chips: 1000,
             bet: 100, ready: false, hand: [], status: "betting", result: ""
@@ -660,14 +924,31 @@
         };
       }
 
+      function removePlayerByIndex(st, idx, reasonMsg) {
+        const target = st.players[idx];
+        if (!target) return;
+        st.players.splice(idx, 1);
+        st.debts = (st.debts || []).filter(d => d.from !== target.id && d.to !== target.id);
+        if (st.phase === "playing") {
+          if (idx < st.turnIndex) { st.turnIndex--; publishState(reasonMsg); }
+          else if (idx === st.turnIndex) { st.turnIndex--; advanceTurn(reasonMsg); }
+          else publishState(reasonMsg);
+        } else {
+          publishState(reasonMsg);
+        }
+      }
+
       function processHostAction(msg) {
         if (!gameState) return;
         const st = gameState;
+        st.debts = st.debts || [];
+        st.kicked = st.kicked || [];
 
         if (msg.type === "join") {
+          if (st.kicked.includes(msg.from)) { publishState(); return; }
           let p = st.players.find(x => x.id === msg.from);
           if (!p) {
-            if (st.players.length >= 5) return;
+            if (st.players.length >= 6) return;
             const inProgress = st.phase !== "betting";
             p = {
               id: msg.from,
@@ -678,48 +959,108 @@
             };
             st.players.push(p);
           }
-          publishState();
+          publishState(`${p.name} が参加しました`);
           return;
         }
 
         if (msg.type === "leave") {
           const idx = st.players.findIndex(x => x.id === msg.from);
-          if (idx !== -1) {
-            st.players.splice(idx, 1);
-            if (st.phase === "playing") {
-              if (idx < st.turnIndex) { st.turnIndex--; publishState(); }
-              else if (idx === st.turnIndex) { st.turnIndex--; advanceTurn(); }
-              else publishState();
-            } else {
-              publishState();
-            }
+          if (idx !== -1) removePlayerByIndex(st, idx, `${st.players[idx].name} が退出しました`);
+          return;
+        }
+
+        if (msg.type === "kick" && msg.from === myId) {
+          const idx = st.players.findIndex(x => x.id === msg.targetId);
+          if (idx !== -1 && st.players[idx].id !== myId) {
+            const target = st.players[idx];
+            if (!target.isCpu && !st.kicked.includes(target.id)) st.kicked.push(target.id);
+            removePlayerByIndex(st, idx, `${target.name} を追放しました`);
           }
+          return;
+        }
+
+        if (msg.type === "updateRules" && msg.from === myId && msg.rules) {
+          st.rules = {
+            leverage: LEVERAGES.includes(Number(msg.rules.leverage)) ? Number(msg.rules.leverage) : 1,
+            fiveCardCharlie: !!msg.rules.fiveCardCharlie,
+            bj3x: !!msg.rules.bj3x,
+            freeDouble: !!msg.rules.freeDouble,
+            pushLose: !!msg.rules.pushLose
+          };
+          publishState(`ルール更新 (レバレッジ ${st.rules.leverage}倍)`);
           return;
         }
 
         const p = st.players.find(x => x.id === msg.from);
         if (!p) return;
 
+        if (msg.type === "lend") {
+          const target = st.players.find(x => x.id === msg.targetId);
+          const amt = Math.floor(Number(msg.amount) || 0);
+          if (!target || target.id === p.id || amt < 10 || p.chips < amt) return;
+          p.chips -= amt;
+          target.chips += amt;
+          const rev = st.debts.find(d => d.from === target.id && d.to === p.id);
+          let rem = amt;
+          if (rev) {
+            const offset = Math.min(rev.amount, rem);
+            rev.amount -= offset; rem -= offset;
+            if (rev.amount <= 0) st.debts = st.debts.filter(d => d !== rev);
+          }
+          if (rem > 0) {
+            const existing = st.debts.find(d => d.from === p.id && d.to === target.id);
+            if (existing) existing.amount += rem;
+            else st.debts.push({ from: p.id, to: target.id, amount: rem });
+          }
+          publishState(`${p.name} → ${target.name} に $${amt} 貸しました`);
+          return;
+        }
+
+        if (msg.type === "repay") {
+          const debt = st.debts.find(d => d.from === msg.lenderId && d.to === p.id);
+          const lender = st.players.find(x => x.id === msg.lenderId);
+          if (!debt || !lender) return;
+          const req = Math.floor(Number(msg.amount) || debt.amount);
+          const pay = Math.max(0, Math.min(debt.amount, req, p.chips));
+          if (pay <= 0) return;
+          p.chips -= pay; lender.chips += pay; debt.amount -= pay;
+          if (debt.amount <= 0) st.debts = st.debts.filter(d => d !== debt);
+          publishState(`${p.name} が ${lender.name} に $${pay} 返済しました`);
+          return;
+        }
+
+        if (msg.type === "bailout" && p.chips < 10) {
+          p.chips = 500;
+          publishState(`${p.name} が銀行から救済チップ($500)を受け取りました`);
+          return;
+        }
+
         if (msg.type === "bet" && st.phase === "betting") {
-          p.bet = Math.max(10, Math.min(p.chips, Number(msg.amount) || 100));
+          if (p.chips < 10) return;
+          p.bet = Math.max(10, Math.min(p.chips, Math.floor(Number(msg.amount) || 100)));
           p.ready = true;
-          if (st.players.filter(x => !x.isCpu).every(x => x.ready)) startRound();
+          const humans = st.players.filter(x => !x.isCpu && x.chips >= 10);
+          if (humans.length > 0 && humans.every(x => x.ready)) startRound();
           else publishState();
         } else if (msg.type === "hit" && st.phase === "playing" && st.players[st.turnIndex]?.id === p.id) {
           p.hand.push(drawCard(st));
           const val = calcHand(p.hand);
           if (val > 21) { p.status = "bust"; advanceTurn(); }
+          else if (st.rules.fiveCardCharlie && p.hand.length >= 5) { p.status = "charlie"; advanceTurn(); }
           else if (val === 21) { p.status = "stand"; advanceTurn(); }
           else publishState();
         } else if (msg.type === "stand" && st.phase === "playing" && st.players[st.turnIndex]?.id === p.id) {
           p.status = "stand";
           advanceTurn();
         } else if (msg.type === "double" && st.phase === "playing" && st.players[st.turnIndex]?.id === p.id) {
-          if (p.hand.length === 2 && p.chips >= p.bet) {
-            p.chips -= p.bet;
-            p.bet *= 2;
+          const canLen = st.rules.freeDouble ? p.hand.length >= 2 : p.hand.length === 2;
+          if (canLen && p.chips >= p.bet) {
+            p.chips -= p.bet; p.bet *= 2;
             p.hand.push(drawCard(st));
-            p.status = calcHand(p.hand) > 21 ? "bust" : "stand";
+            const val = calcHand(p.hand);
+            if (val > 21) p.status = "bust";
+            else if (st.rules.fiveCardCharlie && p.hand.length >= 5) p.status = "charlie";
+            else p.status = "stand";
             advanceTurn();
           }
         }
@@ -730,20 +1071,24 @@
         st.phase = "playing";
         st.dealer = { cards: [drawCard(st), drawCard(st)], hideHole: true };
         for (const p of st.players) {
-          if (p.chips < 10) p.chips = 500;
+          if (p.isCpu && p.chips < 10) p.chips = 500;
+          if (!p.isCpu && p.chips < 10) {
+            p.hand = []; p.bet = 0; p.ready = false;
+            p.status = "waiting"; p.result = "残高不足(観戦)";
+            continue;
+          }
           if (p.isCpu) p.bet = Math.min(p.chips, 100);
           p.bet = Math.min(p.chips, Math.max(10, p.bet || 100));
           p.chips -= p.bet;
           p.hand = [drawCard(st), drawCard(st)];
-          p.ready = false;
-          p.result = "";
+          p.ready = false; p.result = "";
           p.status = calcHand(p.hand) === 21 ? "blackjack" : "playing";
         }
         st.turnIndex = -1;
         advanceTurn();
       }
 
-      function advanceTurn() {
+      function advanceTurn(eventMsg = "") {
         const st = gameState;
         let next = st.turnIndex + 1;
         while (next < st.players.length && st.players[next].status !== "playing") next++;
@@ -751,7 +1096,7 @@
           runDealerTurn();
         } else {
           st.turnIndex = next;
-          publishState();
+          publishState(eventMsg);
           if (st.players[next].isCpu) setTimeout(runCpuMove, 700);
         }
       }
@@ -762,11 +1107,12 @@
         if (!cpu || !cpu.isCpu) return;
         if (calcHand(cpu.hand) < 17) {
           cpu.hand.push(drawCard(gameState));
-          if (calcHand(cpu.hand) > 21) { cpu.status = "bust"; advanceTurn(); }
+          const val = calcHand(cpu.hand);
+          if (val > 21) { cpu.status = "bust"; advanceTurn(); }
+          else if (gameState.rules.fiveCardCharlie && cpu.hand.length >= 5) { cpu.status = "charlie"; advanceTurn(); }
           else { publishState(); setTimeout(runCpuMove, 650); }
         } else {
-          cpu.status = "stand";
-          advanceTurn();
+          cpu.status = "stand"; advanceTurn();
         }
       }
 
@@ -776,21 +1122,35 @@
         while (calcHand(st.dealer.cards) < 17) st.dealer.cards.push(drawCard(st));
         const dVal = calcHand(st.dealer.cards);
         const dNat = dVal === 21 && st.dealer.cards.length === 2;
+        const lev = st.rules.leverage || 1;
+        const bjMult = st.rules.bj3x ? 2.0 : 1.5;
+
         for (const p of st.players) {
           if (p.status === "waiting") continue;
           const pVal = calcHand(p.hand);
-          if (p.status === "bust") p.result = "LOSE (BUST)";
-          else if (p.status === "blackjack" && !dNat) {
-            p.chips += Math.floor(p.bet * 2.5);
-            p.result = "BLACKJACK!";
+          const extraLoss = p.bet * (lev - 1);
+
+          if (p.status === "bust") {
+            p.chips -= extraLoss;
+            p.result = lev > 1 ? `LOSE -${p.bet * lev}` : "LOSE (BUST)";
+          } else if (p.status === "charlie") {
+            const profit = p.bet * lev;
+            p.chips += p.bet + profit;
+            p.result = `5枚勝利! +${profit}`;
+          } else if (p.status === "blackjack" && !dNat) {
+            const profit = Math.floor(p.bet * bjMult * lev);
+            p.chips += p.bet + profit;
+            p.result = `BJ! +${profit}`;
           } else if (dVal > 21 || pVal > dVal) {
-            p.chips += p.bet * 2;
-            p.result = "WIN";
-          } else if (pVal === dVal) {
+            const profit = p.bet * lev;
+            p.chips += p.bet + profit;
+            p.result = lev > 1 ? `WIN +${profit}` : "WIN";
+          } else if (pVal === dVal && !st.rules.pushLose) {
             p.chips += p.bet;
             p.result = "PUSH";
           } else {
-            p.result = "LOSE";
+            p.chips -= extraLoss;
+            p.result = lev > 1 ? `LOSE -${p.bet * lev}` : "LOSE";
           }
         }
         st.phase = "result";
@@ -803,27 +1163,35 @@
         st.phase = "betting";
         st.dealer = { cards: [], hideHole: true };
         for (const p of st.players) {
-          if (p.chips < 10) p.chips = 500;
-          p.hand = [];
-          p.status = "betting";
-          p.ready = false;
-          p.result = "";
-          p.bet = Math.min(p.chips, p.bet || 100);
+          if (p.isCpu && p.chips < 10) p.chips = 500;
+          p.hand = []; p.status = "betting"; p.ready = false; p.result = "";
+          p.bet = Math.max(10, Math.min(Math.max(10, p.chips), p.bet || 100));
         }
         publishState();
       }
 
       function handleMessage(topic, msg) {
         if (!roomCode || !topic.startsWith(TOPIC_PREFIX + roomCode + "/")) return;
+        if (topic.endsWith("/chat")) {
+          handleChatMessage(msg);
+          return;
+        }
         if (topic.endsWith("/action") && isHost) {
           processHostAction(msg);
         } else if (topic.endsWith("/state") && !isHost) {
+          if ((msg.kicked || []).includes(myId)) {
+            leaveRoom(true);
+            toast("ホストによりルームから追放されました");
+            return;
+          }
           gameState = msg;
           if (joinRetryTimer) {
-            clearInterval(joinRetryTimer);
-            joinRetryTimer = null;
-            enterGameView();
-            toast("ルームに参加しました！");
+            clearInterval(joinRetryTimer); joinRetryTimer = null;
+            enterGameView(); toast("ルームに参加しました！");
+          }
+          if (msg.lastEvent && msg.lastEvent.ts > lastEventTs) {
+            lastEventTs = msg.lastEvent.ts;
+            toast(msg.lastEvent.msg);
           }
           render();
         }
@@ -841,13 +1209,26 @@
         return `<div class="${isRed(card.s) ? "playing-card red" : "playing-card"}"><div>${esc(card.r)}</div><div class="suit-center">${esc(card.s)}</div></div>`;
       }
 
+      function getTotalDebt(st, playerId) {
+        return (st.debts || []).filter(d => d.to === playerId).reduce((a, b) => a + b.amount, 0);
+      }
+
       function render() {
         if (!gameState) return;
         const st = gameState;
+        const r = st.rules || { leverage: 1 };
+
         $("displayRoomCode").textContent = st.roomCode;
         $("roleBadge").textContent = isHost ? "HOST" : "GUEST";
-        $("addCpuBtn").classList.toggle("hidden", !isHost || st.players.length >= 5);
+        $("addCpuBtn").classList.toggle("hidden", !isHost || st.players.length >= 6);
         $("skipTurnBtn").classList.toggle("hidden", !isHost || st.phase !== "playing");
+
+        const tags = [`<span class="rule-tag ${r.leverage > 1 ? "hot" : ""}">⚡ レバレッジ ${r.leverage}倍</span>`];
+        if (r.fiveCardCharlie) tags.push(`<span class="rule-tag">5カードチャーリー</span>`);
+        if (r.bj3x) tags.push(`<span class="rule-tag">BJ 3倍配当</span>`);
+        if (r.freeDouble) tags.push(`<span class="rule-tag">いつでもダブル</span>`);
+        if (r.pushLose) tags.push(`<span class="rule-tag hot">同点ディーラー勝</span>`);
+        $("rulesStrip").innerHTML = tags.join("");
 
         const phaseMap = { betting: "ベット受付中", playing: "プレイ中", result: "結果発表" };
         $("phaseLabel").textContent = phaseMap[st.phase] || "";
@@ -856,7 +1237,6 @@
         $("dealerCards").innerHTML = dCards.length
           ? dCards.map((c, i) => renderCardHtml(c, st.dealer.hideHole && i === 1)).join("")
           : `<span style="color:var(--muted);font-size:12px;">カード配布待ち</span>`;
-
         if (!dCards.length) $("dealerScore").textContent = "-";
         else if (st.dealer.hideHole) {
           const shown = calcHand([dCards[0]]);
@@ -871,7 +1251,7 @@
           const hideOppHole = !isMe && st.phase === "playing" && p.hand.length >= 2;
           const cardsHtml = p.hand.length
             ? p.hand.map((c, ci) => renderCardHtml(c, hideOppHole && ci === 1)).join("")
-            : `<span style="color:var(--muted);font-size:11px;">${p.ready ? "準備OK" : "待機中"}</span>`;
+            : `<span style="color:var(--muted);font-size:11px;">${p.chips < 10 ? "残高不足" : p.ready ? "準備OK" : "待機中"}</span>`;
 
           let scoreText = "-";
           if (p.hand.length) {
@@ -883,16 +1263,27 @@
           let badge = "";
           if (isTurn) badge = `<span class="badge turn">TURN</span>`;
           else if (p.result) {
-            const bCls = (p.result.includes("WIN") || p.result.includes("BLACK")) ? "win" : p.result === "PUSH" ? "push" : "lose";
+            const bCls = (p.result.includes("WIN") || p.result.includes("BJ") || p.result.includes("勝利")) ? "win" : p.result === "PUSH" ? "push" : "lose";
             badge = `<span class="badge ${bCls}">${esc(p.result)}</span>`;
           }
 
+          const debtTotal = getTotalDebt(st, p.id);
+          const kickHtml = (isHost && !isMe)
+            ? `<button class="kick-btn" data-kick="${esc(p.id)}" title="追放">×</button>` : "";
+          const bubble = seatBubbles[p.id]
+            ? `<div class="seat-bubble">${esc(seatBubbles[p.id].text)}</div>` : "";
+
           return `
             <div class="player-seat ${isTurn ? "active-turn" : ""} ${isMe ? "is-me" : ""}">
+              ${bubble}
               <div class="p-head">
                 <span class="p-name">${esc(p.name)}${isMe ? " (自分)" : ""}</span>
-                <span class="p-chips">$${p.chips}</span>
+                <div class="p-head-r">
+                  <span class="p-chips ${p.chips < 0 ? "neg" : ""}">$${p.chips}</span>
+                  ${kickHtml}
+                </div>
               </div>
+              ${debtTotal > 0 ? `<div class="p-debt">借金合計: $${debtTotal}</div>` : ""}
               <div class="cards-row">${cardsHtml}</div>
               <div class="p-meta">
                 <span>BET $${p.bet} / ${scoreText}</span>
@@ -901,8 +1292,21 @@
             </div>`;
         }).join("");
 
+        $("playersGrid").querySelectorAll(".kick-btn").forEach(btn => {
+          btn.onclick = () => {
+            const tid = btn.getAttribute("data-kick");
+            const target = gameState?.players.find(x => x.id === tid);
+            if (!target) return;
+            if (target.isCpu || confirm(`${target.name} をルームから追放しますか？`)) {
+              sendAction("kick", { targetId: tid });
+            }
+          };
+        });
+
         renderControls();
         renderSecretHud();
+        if (!$("rulesModal").classList.contains("hidden")) renderRulesModal();
+        if (!$("bankModal").classList.contains("hidden")) renderBankModal();
       }
 
       function renderControls() {
@@ -914,14 +1318,25 @@
         dock.classList.remove("hidden");
 
         if (st.phase === "betting") {
-          if (me.ready) {
+          if (me.chips < 10) {
+            inner.innerHTML = `<div style="text-align:center;font-size:12px;color:#ff9c92;padding:4px 0;">
+              チップ不足 ($${me.chips}) — 友達から借りるか銀行救済を使ってください
+              <div class="action-row" style="margin-top:8px;">
+                <button class="mini-btn gold" id="actOpenBank">💰 借りる/確認</button>
+                <button class="btn-primary" id="actBailout">銀行から$500補充</button>
+              </div>
+            </div>`;
+            $("actOpenBank").onclick = openBankModal;
+            $("actBailout").onclick = () => sendAction("bailout");
+          } else if (me.ready) {
             inner.innerHTML = `<div style="text-align:center;font-size:13px;color:var(--gold);padding:8px;">
-              ベット確定 ($${me.bet}) — 他のプレイヤーを待っています...
+              ベット確定 ($${me.bet} × ${st.rules.leverage}倍) — 他のプレイヤーを待っています...
               ${isHost ? `<br><button class="mini-btn gold" style="margin-top:8px;" id="actStartNow">今すぐ配る</button>` : ""}
             </div>`;
             if (isHost && $("actStartNow")) $("actStartNow").onclick = startRound;
           } else {
             draftBet = Math.max(10, Math.min(me.chips, draftBet || me.bet || 100));
+            const lev = st.rules.leverage || 1;
             inner.innerHTML = `
               <div class="bet-chips">
                 <button class="chip-btn" id="betM50">-50</button>
@@ -930,7 +1345,7 @@
                 <button class="chip-btn" id="betAll">ALL IN</button>
               </div>
               <div class="action-row">
-                <button class="btn-primary" id="betConfirm">$${draftBet} でベット確定</button>
+                <button class="btn-primary" id="betConfirm">$${draftBet} でベット確定${lev > 1 ? ` (⚡${lev}倍)` : ""}</button>
               </div>`;
             $("betM50").onclick = () => { draftBet = Math.max(10, draftBet - 50); renderControls(); };
             $("betP50").onclick = () => { draftBet = Math.min(me.chips, draftBet + 50); renderControls(); };
@@ -941,7 +1356,8 @@
         } else if (st.phase === "playing") {
           const cur = st.players[st.turnIndex];
           if (cur && cur.id === myId) {
-            const canDouble = me.hand.length === 2 && me.chips >= me.bet;
+            const canLen = st.rules.freeDouble ? me.hand.length >= 2 : me.hand.length === 2;
+            const canDouble = canLen && me.chips >= me.bet;
             inner.innerHTML = `
               <div class="action-row">
                 <button class="btn-hit" id="actHit">HIT (引く)</button>
@@ -963,6 +1379,76 @@
           } else {
             inner.innerHTML = `<div style="text-align:center;font-size:13px;color:var(--muted);padding:10px;">ホストが次のラウンドを開始するのを待っています...</div>`;
           }
+        }
+      }
+
+      // ====== RULES & BANK MODALS ======
+      function renderRulesModal() {
+        if (!gameState) return;
+        const r = gameState.rules;
+        $("levGrid").innerHTML = LEVERAGES.map(lv =>
+          `<button class="lev-btn ${r.leverage === lv ? "active" : ""}" data-lv="${lv}" ${isHost ? "" : "disabled"}>${lv}倍</button>`
+        ).join("");
+        $("levGrid").querySelectorAll(".lev-btn").forEach(b => {
+          b.onclick = () => {
+            if (!isHost) return;
+            sendAction("updateRules", { rules: { ...gameState.rules, leverage: Number(b.dataset.lv) } });
+          };
+        });
+
+        const bindChk = (id, key) => {
+          const el = $(id);
+          el.checked = !!r[key]; el.disabled = !isHost;
+          el.onchange = () => {
+            if (!isHost) return;
+            sendAction("updateRules", { rules: { ...gameState.rules, [key]: el.checked } });
+          };
+        };
+        bindChk("ruleFiveCard", "fiveCardCharlie");
+        bindChk("ruleBj3x", "bj3x");
+        bindChk("ruleFreeDouble", "freeDouble");
+        bindChk("rulePushLose", "pushLose");
+        $("rulesHostNote").textContent = isHost ? "※変更すると即座に全員へ反映されます" : "※ルールの変更はホストのみ可能です";
+      }
+
+      function openBankModal() {
+        $("bankModal").classList.remove("hidden");
+        renderBankModal();
+      }
+      function renderBankModal() {
+        if (!gameState) return;
+        const st = gameState;
+        const me = st.players.find(x => x.id === myId);
+        $("bankMyChips").textContent = `$${me ? me.chips : 0}`;
+
+        const others = st.players.filter(x => x.id !== myId);
+        const sel = $("lendTarget");
+        const prev = sel.value;
+        sel.innerHTML = others.length
+          ? others.map(p => `<option value="${esc(p.id)}">${esc(p.name)} ($${p.chips})</option>`).join("")
+          : `<option value="">他のプレイヤーがいません</option>`;
+        if (others.some(x => x.id === prev)) sel.value = prev;
+        $("lendSendBtn").disabled = !others.length || !me || me.chips < 10;
+
+        const debts = st.debts || [];
+        if (!debts.length) {
+          $("debtList").innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;">現在、貸し借りはありません</div>`;
+        } else {
+          $("debtList").innerHTML = debts.map(d => {
+            const fromP = st.players.find(x => x.id === d.from);
+            const toP = st.players.find(x => x.id === d.to);
+            const isBorrower = d.to === myId;
+            const repayBtn = (isBorrower && me && me.chips > 0)
+              ? `<button class="mini-btn gold" data-repay="${esc(d.from)}">返済</button>` : "";
+            return `<div class="debt-item">
+              <span><strong>${esc(toP ? toP.name : "不明")}</strong> → ${esc(fromP ? fromP.name : "不明")} に <strong style="color:#ff9c92;">$${d.amount}</strong></span>
+              ${repayBtn}
+            </div>`;
+          }).join("");
+
+          $("debtList").querySelectorAll("[data-repay]").forEach(btn => {
+            btn.onclick = () => sendAction("repay", { lenderId: btn.dataset.repay });
+          });
         }
       }
 
@@ -994,16 +1480,20 @@
         render();
       }
 
-      function leaveRoom() {
+      function leaveRoom(wasKicked = false) {
         if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
         if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-        if (roomCode && !isHost) sendAction("leave");
-        roomCode = "";
-        isHost = false;
-        gameState = null;
+        if (roomCode && !isHost && !wasKicked) sendAction("leave");
+        roomCode = ""; isHost = false; gameState = null;
+        chatMessages = []; unreadCount = 0; updateUnreadBadge();
+        Object.values(seatBubbles).forEach(b => clearTimeout(b.timer));
+        seatBubbles = {};
         $("gameView").classList.add("hidden");
         $("controlsDock").classList.add("hidden");
         $("copyInviteBtn").classList.add("hidden");
+        $("rulesModal").classList.add("hidden");
+        $("bankModal").classList.add("hidden");
+        $("chatModal").classList.add("hidden");
         $("lobbyView").classList.remove("hidden");
         renderSecretHud();
       }
@@ -1027,18 +1517,14 @@
         if (raw.length !== 6) { toast("6桁のルームコードを入力してください"); return; }
         const name = $("playerName").value.trim() || "ゲスト";
         safeSet("rbj_name", name);
-        roomCode = raw;
-        isHost = false;
+        roomCode = raw; isHost = false;
         subscribeRoom(roomCode);
         toast("ホストへ接続中...");
-
         let tries = 0;
         const sendJoin = () => {
-          tries++;
-          sendAction("join", { name });
+          tries++; sendAction("join", { name });
           if (tries >= 6 && joinRetryTimer) {
-            clearInterval(joinRetryTimer);
-            joinRetryTimer = null;
+            clearInterval(joinRetryTimer); joinRetryTimer = null;
             toast("ルームが見つかりません。コードを確認してください");
           }
         };
@@ -1046,33 +1532,62 @@
         joinRetryTimer = setInterval(sendJoin, 1500);
       };
 
-      $("leaveRoomBtn").onclick = leaveRoom;
+      $("leaveRoomBtn").onclick = () => leaveRoom(false);
       $("addCpuBtn").onclick = () => {
-        if (!isHost || !gameState || gameState.players.length >= 5) return;
+        if (!isHost || !gameState || gameState.players.length >= 6) return;
         const num = gameState.players.filter(x => x.isCpu).length + 1;
         gameState.players.push({
           id: "cpu_" + Date.now(), name: `CPU ${num}`, isCpu: true,
           chips: 1000, bet: 100, ready: true, hand: [],
           status: gameState.phase === "betting" ? "betting" : "waiting", result: ""
         });
-        publishState();
+        publishState(`CPU ${num} を追加しました`);
       };
       $("skipTurnBtn").onclick = () => {
         if (!isHost || !gameState || gameState.phase !== "playing") return;
         const cur = gameState.players[gameState.turnIndex];
-        if (cur) { cur.status = "stand"; advanceTurn(); }
+        if (cur) { cur.status = "stand"; advanceTurn(`${cur.name} のターンをスキップ`); }
+      };
+
+      // Modals
+      $("openRulesBtn").onclick = () => { $("rulesModal").classList.remove("hidden"); renderRulesModal(); };
+      $("closeRulesBtn").onclick = () => $("rulesModal").classList.add("hidden");
+      $("openBankBtn").onclick = openBankModal;
+      $("closeBankBtn").onclick = () => $("bankModal").classList.add("hidden");
+      $("openChatBtn").onclick = () => {
+        $("chatModal").classList.remove("hidden");
+        unreadCount = 0; updateUnreadBadge();
+        renderChatLog();
+      };
+      $("closeChatBtn").onclick = () => $("chatModal").classList.add("hidden");
+
+      const submitChatInput = () => {
+        const inp = $("chatInput");
+        const val = inp.value.trim();
+        if (!val) return;
+        sendChat(val, false);
+        inp.value = "";
+      };
+      $("chatSendBtn").onclick = submitChatInput;
+      $("chatInput").onkeydown = e => { if (e.key === "Enter") submitChatInput(); };
+
+      $("bankModal").querySelectorAll("[data-amt]").forEach(b => {
+        b.onclick = () => { $("lendAmount").value = b.dataset.amt; };
+      });
+      $("lendSendBtn").onclick = () => {
+        const targetId = $("lendTarget").value;
+        const amount = Math.floor(Number($("lendAmount").value) || 0);
+        const me = gameState?.players.find(x => x.id === myId);
+        if (!targetId || amount < 10) { toast("10以上の金額を入力してください"); return; }
+        if (!me || me.chips < amount) { toast("手持ちチップが足りません"); return; }
+        sendAction("lend", { targetId, amount });
       };
 
       $("copyInviteBtn").onclick = async () => {
         const url = `${location.origin}${location.pathname}?room=${roomCode}`;
-        try {
-          await navigator.clipboard.writeText(url);
-          toast("招待URLをコピーしました！");
-        } catch (e) {
-          prompt("このURLを友達に送ってください:", url);
-        }
+        try { await navigator.clipboard.writeText(url); toast("招待URLをコピーしました！"); }
+        catch (e) { prompt("このURLを友達に送ってください:", url); }
       };
-
       $("statusPill").onclick = () => {
         toast("サーバーへ再接続します...");
         connectBroker((brokerIndex + 1) % BROKERS.length, 0);
@@ -1084,28 +1599,18 @@
         logoClicks = logoClicks.filter(t => now - t < 2000);
         logoClicks.push(now);
         if (sUnlocked && logoClicks.length >= 2) {
-          sVisible = !sVisible;
-          logoClicks = [];
-          render();
-          return;
+          sVisible = !sVisible; logoClicks = []; render(); return;
         }
         if (!sUnlocked && logoClicks.length >= 5) {
           logoClicks = [];
           $("s-gate").classList.add("open");
-          $("s-code").value = "";
-          $("s-code").focus();
+          $("s-code").value = ""; $("s-code").focus();
         }
       };
-
       const checkCode = () => {
-        if ($("s-code").value.trim() === "7777") {
-          sUnlocked = true;
-          sVisible = true;
-          $("s-gate").classList.remove("open");
-          render();
-        } else {
-          $("s-gate").classList.remove("open");
-        }
+        if ($("s-code").value.trim() === "7777") { sUnlocked = true; sVisible = true; }
+        $("s-gate").classList.remove("open");
+        render();
       };
       $("s-submit").onclick = checkCode;
       $("s-code").onkeydown = e => { if (e.key === "Enter") checkCode(); };
@@ -1116,6 +1621,7 @@
       });
 
       // ====== INIT ======
+      initQuickShouts();
       try {
         $("playerName").value = safeGet("rbj_name");
         const params = new URLSearchParams(location.search);
